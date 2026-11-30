@@ -44,3 +44,38 @@ section[id],div[id]{scroll-margin-top:90px}
     background:#160f22;
 }
 .blender-card h3{margin-top:0}
+
+
+/* Дополнительные элементы итогового портфолио */
+:root{--input-bg:#160f23}
+.hero-header{padding:64px 20px 52px;background:radial-gradient(circle at 50% 0%,#70469b,transparent 65%),linear-gradient(135deg,#25123d,#56327a)}
+.eyebrow{font-size:12px;letter-spacing:3px;font-weight:700;color:#eadcff}
+.hero-actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:22px}
+.hero-link,button{display:inline-flex;align-items:center;justify-content:center;border:1px solid #b78be8;border-radius:999px;padding:10px 17px;background:#8052b5;color:white;text-decoration:none;font:600 14px Arial,sans-serif;cursor:pointer;transition:filter .2s,transform .2s}
+.hero-link.outline,.secondary{background:transparent;color:#eadcff}
+button:hover,.hero-link:hover{filter:brightness(1.15);transform:translateY(-1px);color:white}
+.toolbar,.feedback-form,.admin-panel{display:grid;gap:10px;margin-top:16px}
+.toolbar input,.feedback-form input,.feedback-form textarea,.admin-panel input{width:100%;padding:12px 14px;border:1px solid #76569a;border-radius:10px;background:var(--input-bg);color:var(--text);font:inherit}
+.filter-buttons{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.filter-btn{background:#302044}.filter-btn.active{background:#9a69cb;border-color:#e0c4ff}
+.project-card.is-hidden{display:none!important}
+.admin-panel{margin-top:28px;padding:20px;border:1px solid var(--line);border-radius:14px;background:rgba(12,8,20,.28)}
+.admin-record{padding:14px;margin:10px 0;border:1px solid var(--line);border-radius:10px;background:#2d1d43;overflow-wrap:anywhere}
+.admin-record button{margin:6px 6px 0 0}
+.feedback-form button,.admin-panel button{justify-self:start}
+body.light-theme{--bg:#f4effa;--panel:#fff;--panel2:#eee5f7;--text:#241632;--muted:#655575;--line:#d4c2e8;--shadow:0 10px 28px rgba(54,30,75,.10);background:#f5f0fa;color:#241632}
+body.light-theme header{background:linear-gradient(135deg,#e5d5f7,#c9a9e8)}
+body.light-theme header h1,body.light-theme header p{color:#241632}
+body.light-theme nav{background:rgba(245,240,250,.96)}
+body.light-theme nav a{background:#fff;color:#39234e;border-color:#c6a9df}
+body.light-theme .box{background:#fff}
+body.light-theme .box h2,body.light-theme h3{color:#59357b}
+body.light-theme .card{background:#f4edf9;color:#241632}
+body.light-theme .card h3,body.light-theme strong{color:#39234e}
+body.light-theme td{background:#fff;color:#241632}
+body.light-theme tr:nth-child(even) td{background:#f3edf8}
+body.light-theme th{background:#8052b5;color:#fff}
+body.light-theme footer{background:#e8ddf2;color:#39234e}
+body.light-theme .toolbar input,body.light-theme .feedback-form input,body.light-theme .feedback-form textarea,body.light-theme .admin-panel input{background:#fff;color:#241632}
+body.light-theme .admin-record{background:#f4edf9;color:#241632}
+@media(max-width:600px){.hero-actions{flex-direction:column}.hero-actions>*{width:min(100%,280px)}.filter-buttons button{flex:1 1 auto}.admin-panel{padding:14px}}
