@@ -1,296 +1,200 @@
-// Интерактивность портфолио: тема, поиск, фильтр и Supabase.
+// Supabase для портфолио. Вставьте Project URL и Publishable key из Supabase → Settings → API Keys.
 document.addEventListener("DOMContentLoaded", () => {
-  const themeButton = document.getElementById("themeToggle");
+  const SUPABASE_URL = "ВСТАВЬТЕ_PROJECT_URL";
+  const SUPABASE_PUBLISHABLE_KEY = "ВСТАВЬТЕ_SB_PUBLISHABLE_KEY";
 
-  themeButton?.addEventListener("click", () => {
-    const enabled = document.body.classList.toggle("light-theme");
-    themeButton.setAttribute("aria-pressed", String(enabled));
-    themeButton.textContent = enabled
-      ? "Включить тёмную тему"
-      : "Включить светлую тему";
-    localStorage.setItem("portfolio-theme", enabled ? "light" : "dark");
-  });
-
-  if (localStorage.getItem("portfolio-theme") === "light") {
-    document.body.classList.add("light-theme");
-    if (themeButton) {
-      themeButton.textContent = "Включить тёмную тему";
-      themeButton.setAttribute("aria-pressed", "true");
-    }
-  }
-
-  // Поиск и фильтр проектов
-  const search = document.getElementById("projectSearch");
-  const cards = [...document.querySelectorAll(".project-card")];
-  const count = document.getElementById("projectCount");
-  let activeFilter = "all";
-
-  function updateProjects() {
-    const term = (search?.value || "").trim().toLocaleLowerCase("ru");
-    let visible = 0;
-
-    cards.forEach(card => {
-      const matchesText = card.textContent.toLocaleLowerCase("ru").includes(term);
-      const matchesCategory =
-        activeFilter === "all" || card.dataset.category === activeFilter;
-
-      const show = matchesText && matchesCategory;
-      card.classList.toggle("is-hidden", !show);
-
-      if (show) visible++;
-    });
-
-    if (count) {
-      count.textContent = `Показано проектов: ${visible} из ${cards.length}`;
-    }
-  }
-
-  search?.addEventListener("input", updateProjects);
-
-  document.querySelectorAll(".filter-btn").forEach(button => {
-    button.addEventListener("click", () => {
-      if (!button.dataset.filter) return;
-
-      activeFilter = button.dataset.filter;
-
-      document.querySelectorAll(".filter-btn").forEach(item => {
-        item.classList.toggle("active", item === button);
-      });
-
-      updateProjects();
-    });
-  });
-
-  updateProjects();
-
-  // Настройки Supabase
-  const SUPABASE_URL = "https://zldvqdbclqcufarwjgqu.supabase.co";
-
-  const SUPABASE_ANON_KEY =
-    "sb_publishable_pB-E_wCFyeNUMI5pj1rhng_O77mlnsc";
+  const $ = (id) => document.getElementById(id);
+  const status = $("formStatus");
+  const adminStatus = $("adminStatus");
+  const resetPanel = $("passwordResetPanel");
+  const records = $("adminRecords");
+  const feedbackForm = $("feedbackForm");
 
   const configured =
-    Boolean(window.supabase) &&
+    window.supabase &&
     SUPABASE_URL.startsWith("https://") &&
     !SUPABASE_URL.includes("ВСТАВЬТЕ") &&
-    !SUPABASE_ANON_KEY.includes("ВСТАВЬТЕ");
+    SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_");
 
-  const status = document.getElementById("formStatus");
-  const adminStatus = document.getElementById("adminStatus");
-  const form = document.getElementById("feedbackForm");
-  const records = document.getElementById("adminRecords");
-
-  let db = null;
-
-  if (configured) {
-    db = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_ANON_KEY
-    );
-
-    if (status) {
-      status.textContent = "База данных подключена. Можно отправить отзыв.";
-    }
-
-    if (adminStatus) {
-      adminStatus.textContent =
-        "Введите данные владельца Supabase для управления записями.";
-    }
-  } else {
-    if (status) {
-      status.textContent =
-        "Не удалось подключить Supabase. Проверьте настройки и библиотеку Supabase.";
-    }
-
-    if (adminStatus) {
-      adminStatus.textContent = "Supabase пока не подключён.";
-    }
+  if (!configured) {
+    if (status) status.textContent = "Для реального сохранения подключите Supabase: вставьте Project URL и Publishable key в script.js.";
+    if (adminStatus) adminStatus.textContent = "Сначала настройте Supabase URL и Publishable key в script.js.";
+    return;
   }
 
-  // Отправка отзыва
-  form?.addEventListener("submit", async event => {
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+  if (status) status.textContent = "Supabase подключён. Можно отправить отзыв.";
+  if (adminStatus) adminStatus.textContent = "Введите email и пароль владельца Supabase.";
+
+  // Письмо восстановления вернёт пользователя на эту же страницу.
+  const recoveryMode = new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery";
+  if (recoveryMode && resetPanel) {
+    resetPanel.hidden = false;
+    resetPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+    if ($("passwordResetStatus")) $("passwordResetStatus").textContent = "Введите новый пароль.";
+  }
+
+  feedbackForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
-
-    if (!form.reportValidity()) return;
-
-    if (!db) {
-      if (status) {
-        status.textContent =
-          "База данных ещё не подключена. Проверьте настройки Supabase в script.js.";
-      }
-      return;
-    }
+    if (!feedbackForm.reportValidity()) return;
 
     const payload = {
-      name: document.getElementById("visitorName")?.value.trim() || "",
-      topic: document.getElementById("feedbackTopic")?.value.trim() || null,
-      message: document.getElementById("feedbackMessage")?.value.trim() || ""
+      name: $("visitorName").value.trim(),
+      topic: $("feedbackTopic").value.trim() || null,
+      message: $("feedbackMessage").value.trim()
     };
 
     if (!payload.name || !payload.message) {
-      if (status) status.textContent = "Заполните обязательные поля.";
+      status.textContent = "Заполните имя и текст отзыва.";
       return;
     }
 
-    if (status) status.textContent = "Отправка…";
-
-    const { error } = await db
-      .from("portfolio_feedback")
-      .insert(payload);
-
+    status.textContent = "Отправка отзыва…";
+    const { error } = await db.from("portfolio_feedback").insert(payload);
     if (error) {
-      if (status) {
-        status.textContent =
-          `Не удалось сохранить запись: ${error.message}`;
-      }
+      status.textContent = "Не удалось сохранить отзыв: " + error.message;
     } else {
-      if (status) {
-        status.textContent = "Спасибо! Отзыв успешно сохранён.";
-      }
-      form.reset();
+      status.textContent = "Спасибо! Отзыв успешно сохранён.";
+      feedbackForm.reset();
     }
   });
 
-  // Загрузка записей
   async function loadRecords() {
-    if (!db) {
-      if (adminStatus) {
-        adminStatus.textContent =
-          "Сначала настройте Supabase URL и anon key в script.js.";
-      }
-      return;
-    }
-
     if (!records || !adminStatus) return;
-
+    adminStatus.textContent = "Загружаю отзывы…";
     const { data, error } = await db
       .from("portfolio_feedback")
       .select("id,name,topic,message,created_at")
       .order("created_at", { ascending: false });
 
     if (error) {
-      adminStatus.textContent =
-        `Ошибка загрузки: ${error.message}`;
+      adminStatus.textContent = "Ошибка загрузки: " + error.message;
       return;
     }
 
     records.replaceChildren();
-
     if (!data || data.length === 0) {
-      records.textContent = "Записей пока нет.";
-      adminStatus.textContent = "Записей пока нет.";
+      records.textContent = "Отзывов пока нет.";
+      adminStatus.textContent = "Загружено записей: 0.";
       return;
     }
 
-    data.forEach(item => {
+    data.forEach((item) => {
       const article = document.createElement("article");
       article.className = "admin-record";
 
       const title = document.createElement("strong");
-      title.textContent =
-        item.name + (item.topic ? ` — ${item.topic}` : "");
+      title.textContent = item.name + (item.topic ? " — " + item.topic : "");
 
       const message = document.createElement("p");
       message.textContent = item.message;
 
-      // Кнопка изменения
       const edit = document.createElement("button");
       edit.type = "button";
       edit.textContent = "Изменить";
-
       edit.addEventListener("click", async () => {
-        const changed = prompt(
-          "Изменить текст сообщения:",
-          item.message
-        );
-
+        const changed = prompt("Изменить текст отзыва:", item.message);
         if (changed === null || !changed.trim()) return;
-
         const { error: updateError } = await db
           .from("portfolio_feedback")
           .update({ message: changed.trim() })
           .eq("id", item.id);
-
-        adminStatus.textContent = updateError
-          ? `Ошибка изменения: ${updateError.message}`
-          : "Запись изменена.";
-
-        if (!updateError) loadRecords();
+        adminStatus.textContent = updateError ? "Ошибка изменения: " + updateError.message : "Отзыв изменён.";
+        if (!updateError) await loadRecords();
       });
 
-      // Кнопка удаления
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "secondary";
       remove.textContent = "Удалить";
-
       remove.addEventListener("click", async () => {
-        if (!confirm("Удалить эту запись?")) return;
-
+        if (!confirm("Удалить этот отзыв?")) return;
         const { error: deleteError } = await db
           .from("portfolio_feedback")
           .delete()
           .eq("id", item.id);
-
-        adminStatus.textContent = deleteError
-          ? `Ошибка удаления: ${deleteError.message}`
-          : "Запись удалена.";
-
-        if (!deleteError) loadRecords();
+        adminStatus.textContent = deleteError ? "Ошибка удаления: " + deleteError.message : "Отзыв удалён.";
+        if (!deleteError) await loadRecords();
       });
 
       article.append(title, message, edit, remove);
       records.append(article);
     });
 
-    adminStatus.textContent =
-      `Загружено записей: ${data.length}.`;
+    adminStatus.textContent = "Загружено отзывов: " + data.length + ".";
   }
 
-  // Вход владельца
-  document.getElementById("adminLogin")?.addEventListener("click", async () => {
-    if (!db) {
-      await loadRecords();
+  $("adminLogin")?.addEventListener("click", async () => {
+    const email = $("adminEmail")?.value.trim();
+    const password = $("adminPassword")?.value;
+    if (!email || !password) {
+      adminStatus.textContent = "Введите email и пароль.";
       return;
     }
 
-    const email =
-      document.getElementById("adminEmail")?.value.trim() || "";
-
-    const password =
-      document.getElementById("adminPassword")?.value || "";
-
-    const { error } = await db.auth.signInWithPassword({
-      email,
-      password
-    });
-
-    if (adminStatus) {
-      adminStatus.textContent = error
-        ? `Ошибка входа: ${error.message}`
-        : "Вход выполнен.";
+    adminStatus.textContent = "Выполняется вход…";
+    const { error } = await db.auth.signInWithPassword({ email, password });
+    if (error) {
+      adminStatus.textContent = "Ошибка входа: " + error.message;
+      return;
     }
-
-    if (!error) await loadRecords();
+    adminStatus.textContent = "Вход выполнен.";
+    await loadRecords();
   });
 
-  // Обновление записей
-  document.getElementById("adminRefresh")
-    ?.addEventListener("click", loadRecords);
+  $("adminRefresh")?.addEventListener("click", async () => {
+    const { data } = await db.auth.getSession();
+    if (!data.session) {
+      adminStatus.textContent = "Сначала войдите в панель владельца.";
+      return;
+    }
+    await loadRecords();
+  });
 
-  // Выход владельца
-  document.getElementById("adminLogout")
-    ?.addEventListener("click", async () => {
-      if (!db) return;
+  $("adminLogout")?.addEventListener("click", async () => {
+    const { error } = await db.auth.signOut();
+    if (error) {
+      adminStatus.textContent = "Ошибка выхода: " + error.message;
+      return;
+    }
+    records?.replaceChildren();
+    adminStatus.textContent = "Вы вышли из панели владельца.";
+  });
 
-      const { error } = await db.auth.signOut();
+  $("forgotPassword")?.addEventListener("click", async () => {
+    const email = $("adminEmail")?.value.trim();
+    if (!email) {
+      adminStatus.textContent = "Сначала введите email владельца.";
+      $("adminEmail")?.focus();
+      return;
+    }
 
-      if (adminStatus) {
-        adminStatus.textContent = error
-          ? `Ошибка выхода: ${error.message}`
-          : "Вы вышли из панели владельца.";
-      }
+    adminStatus.textContent = "Отправляю письмо для восстановления…";
+    const redirectTo = window.location.origin + window.location.pathname;
+    const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo });
+    adminStatus.textContent = error
+      ? "Не удалось отправить письмо: " + error.message
+      : "Письмо для восстановления отправлено. Проверьте Gmail и папку «Спам».";
+  });
 
-      records?.replaceChildren();
-    });
+  $("saveNewPassword")?.addEventListener("click", async () => {
+    const password = $("newAdminPassword")?.value || "";
+    if (password.length < 8) {
+      $("passwordResetStatus").textContent = "Пароль должен содержать не менее 8 символов.";
+      return;
+    }
+
+    $("passwordResetStatus").textContent = "Сохраняю новый пароль…";
+    const { error } = await db.auth.updateUser({ password });
+    if (error) {
+      $("passwordResetStatus").textContent = "Не удалось изменить пароль: " + error.message;
+      return;
+    }
+
+    $("passwordResetStatus").textContent = "Новый пароль сохранён. Теперь можно войти в панель владельца.";
+    $("newAdminPassword").value = "";
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+    if (adminStatus) adminStatus.textContent = "Пароль обновлён. Войдите с новым паролем.";
+  });
 });
