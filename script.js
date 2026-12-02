@@ -1,8 +1,7 @@
 // Supabase для портфолио. Вставьте Project URL и Publishable key из Supabase → Settings → API Keys.
 document.addEventListener("DOMContentLoaded", () => {
-  const SUPABASE_URL = "ВСТАВЬТЕ_PROJECT_URL";
-  const SUPABASE_PUBLISHABLE_KEY = "ВСТАВЬТЕ_SB_PUBLISHABLE_KEY";
-
+  const SUPABASE_URL = "https://zldvqdbclqcufarwjgqu.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_pB-E_wCFyeNUMI5pj1rhng_O77mlnsc";
   const $ = (id) => document.getElementById(id);
   const status = $("formStatus");
   const adminStatus = $("adminStatus");
