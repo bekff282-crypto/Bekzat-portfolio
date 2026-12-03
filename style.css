@@ -79,3 +79,8 @@ body.light-theme footer{background:#e8ddf2;color:#39234e}
 body.light-theme .toolbar input,body.light-theme .feedback-form input,body.light-theme .feedback-form textarea,body.light-theme .admin-panel input{background:#fff;color:#241632}
 body.light-theme .admin-record{background:#f4edf9;color:#241632}
 @media(max-width:600px){.hero-actions{flex-direction:column}.hero-actions>*{width:min(100%,280px)}.filter-buttons button{flex:1 1 auto}.admin-panel{padding:14px}}
+
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.admin-panel label,.feedback-form label{font-weight:600;color:var(--text)}
+#passwordResetPanel[hidden]{display:none}
+#feedback textarea{min-height:110px;resize:vertical}
