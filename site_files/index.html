@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Мой учебный сайт — изучаю HTML, CSS и JavaScript.">
+  <title>Мой сайт</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="#home">Мой сайт</a>
+    <nav aria-label="Главная навигация">
+      <a href="#about">Обо мне</a>
+      <a href="#skills">Навыки</a>
+      <a href="#contact">Контакты</a>
+    </nav>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему">☾</button>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <p class="eyebrow">МОЙ УЧЕБНЫЙ ПРОЕКТ</p>
+        <h1>Привет! Это мой первый сайт</h1>
+        <p class="hero-text">Я изучаю веб-разработку и учусь создавать сайты с помощью HTML, CSS и JavaScript.</p>
+        <a class="primary-button" href="#about">Узнать больше</a>
+      </div>
+      <div class="hero-card" aria-hidden="true">
+        <div class="code-icon">&lt;/&gt;</div>
+        <p>Идея → Код → Результат</p>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <p class="eyebrow">ЗНАКОМСТВО</p>
+      <h2>Обо мне</h2>
+      <p class="section-text">Это моя первая учебная страница. Здесь я могу рассказать о себе, своих интересах и проектах. Сайт сделан на HTML, оформлен с помощью CSS и содержит интерактивные элементы на JavaScript.</p>
+    </section>
+
+    <section class="section" id="skills">
+      <p class="eyebrow">ЧЕМ Я ПОЛЬЗУЮСЬ</p>
+      <h2>Мои навыки</h2>
+      <div class="skills-grid">
+        <article class="skill-card"><span>01</span><h3>HTML</h3><p>Создаю структуру веб-страниц.</p></article>
+        <article class="skill-card"><span>02</span><h3>CSS</h3><p>Добавляю цвета, стили и адаптивность.</p></article>
+        <article class="skill-card"><span>03</span><h3>JavaScript</h3><p>Добавляю кнопки и интерактивность.</p></article>
+      </div>
+    </section>
+
+    <section class="section contact-section" id="contact">
+      <p class="eyebrow">ОБРАТНАЯ СВЯЗЬ</p>
+      <h2>Связаться со мной</h2>
+      <p class="section-text">Спасибо, что посетили мой сайт!</p>
+      <button class="primary-button" id="helloButton" type="button">Нажми на меня</button>
+      <p class="message" id="message" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer><p>© <span id="year"></span> Мой сайт. Учебный проект.</p></footer>
+</body>
+</html>
