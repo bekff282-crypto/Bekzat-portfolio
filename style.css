@@ -134,3 +134,71 @@ body.light .card, body.light .project-card, body.light .blender-card { backgroun
   table { display: block; overflow-x: auto; white-space: nowrap; }
   .menu-panel { max-width: calc(100vw - 30px); }
 }
+
+/* Исправление светлой темы */
+body.light {
+  color: #202231;
+  background: #f4f5fa;
+}
+
+body.light .hero-header {
+  color: #202231;
+}
+
+body.light .hero-subtitle,
+body.light .hero-meta {
+  color: #666b7d;
+}
+
+body.light button,
+body.light .hero-link,
+body.light .filter-btn,
+body.light .section-menu summary {
+  color: #202231 !important;
+  background: #ffffff !important;
+  border-color: #dfe1eb !important;
+}
+
+body.light .hero-link.outline {
+  background: transparent !important;
+}
+
+body.light .box,
+body.light .card,
+body.light .project-card,
+body.light .blender-card {
+  background: #ffffff;
+  color: #202231;
+}
+
+body.light .box p,
+body.light li,
+body.light label,
+body.light td,
+body.light th {
+  color: #303344;
+}
+
+body.light th {
+  background: #e9eaf2;
+}
+
+body.light .menu-panel {
+  background: #ffffff;
+}
+
+body.light .menu-panel a {
+  color: #202231;
+}
+
+body.light input,
+body.light textarea,
+body.light select {
+  color: #202231;
+  background: #ffffff;
+  border-color: #dfe1eb;
+}
+
+body.light footer {
+  color: #666b7d;
+}
